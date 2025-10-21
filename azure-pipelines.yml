@@ -1,0 +1,57 @@
+# Multi-stage pipeline practicing Q17-Q19 concepts
+
+trigger:
+  branches:
+    include:
+      - main
+
+# Part of Q18: Reference another repo
+resources:
+  repositories:
+    - repository: SharedTools
+      type: git
+      name: AZ400-Practice/SharedTools  # You'll create this
+      ref: refs/heads/main
+
+stages:
+  # STAGE 1: Build
+  - stage: Build
+    jobs:
+      - job: BuildJob
+        steps:
+          - script: echo "Building code..."
+            displayName: 'Build Step'
+          
+          - script: echo "Running unit tests..."
+            displayName: 'Unit Tests'
+
+  # STAGE 2: Quality Gate (Q17 concepts)
+  - stage: QualityGate
+    dependsOn: Build
+    jobs:
+      - job: QualityChecks
+        steps:
+          # Q17: Security vulnerabilities check
+          - script: echo "Checking for security vulnerabilities..."
+            displayName: 'Security Scan'
+          
+          # Q17: Code coverage check
+          - script: echo "Evaluating code coverage..."
+            displayName: 'Code Coverage'
+          
+          # Q17: Unresolved work items check
+          - script: echo "Checking for unresolved work items..."
+            displayName: 'Work Item Check'
+
+  # STAGE 3: Deploy with approval (Q19 concepts)
+  - stage: Deploy
+    dependsOn: QualityGate
+    jobs:
+      - deployment: DeployJob
+        environment: Production  # We'll configure this for approval
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: echo "Deploying to production..."
+                  displayName: 'Deploy'
